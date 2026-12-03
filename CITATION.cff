@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this framework, please cite the thesis and software as below."
+title: "Cycle, Cost and Capital Discipline: A Point-in-Time Resource-Cycle Quality Framework for Mining Equities"
+type: software
+authors:
+  - family-names: Soufyane
+    given-names: Walid
+version: 0.1.0
+date-released: 2026-12-03
+license: MIT
+repository-code: "https://github.com/walid-soufyane/Resource-Cycle-Miners"
+keywords: [quantitative finance, mining equities, commodities, backtesting, point-in-time]
