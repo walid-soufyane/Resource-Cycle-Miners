@@ -20,4 +20,6 @@ ruff check . && ruff format --check .
 pytest
 ```
 
+Optional: run `pip install pre-commit && pre-commit install` once so ruff and basic file checks run on every commit.
+
 Keep pull requests small, describe the research motivation, and update the thesis and README when behaviour changes.
