@@ -76,7 +76,7 @@ rcq research --data data/synthetic/planted --tag planted --out results/planted
 
 On Windows, create the environment with `py -m venv .venv` and activate it with `.venv\Scripts\activate`. The `pip`, `pytest` and `rcq` commands exist only while the virtual environment is active, so run `source .venv/bin/activate` again in every new terminal. The code blocks contain no inline comments, because zsh (the default macOS shell) does not treat a pasted `#` as a comment.
 
-`pytest` runs 64 tests in about 20 seconds. `rcq synth` writes SYNTHETIC data. `rcq research` takes about five minutes because it runs the full sensitivity grid and the placebo test. It writes CSV and LaTeX tables, PDF/PNG figures, LaTeX macros and a JSON summary to `results/planted/`. Every output is stamped with its data status.
+`pytest` runs 67 tests in about 20 seconds. `rcq synth` writes SYNTHETIC data. `rcq research` takes about five minutes because it runs the full sensitivity grid and the placebo test. It writes CSV and LaTeX tables, PDF/PNG figures, LaTeX macros and a JSON summary to `results/planted/`. Every output is stamped with its data status.
 
 To regenerate everything used by the thesis (two synthetic worlds, a 192-trial sensitivity grid, 100 placebo runs per world and 20 Monte Carlo worlds; roughly 15-25 minutes on a laptop), run:
 
