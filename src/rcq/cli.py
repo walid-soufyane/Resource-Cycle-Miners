@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import __version__
 from .config import load_config
 from .data.loaders import load_bundle, save_bundle
 from .data.synthetic import SyntheticSpec, generate
@@ -65,6 +66,7 @@ def cmd_controls(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="rcq", description="Resource-Cycle Quality research toolkit for mining equities.")
+    p.add_argument("--version", action="version", version=f"rcq {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 
     s = sub.add_parser("synth", help="generate a SYNTHETIC dataset (planted or null world)")

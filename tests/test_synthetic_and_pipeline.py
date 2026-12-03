@@ -86,3 +86,14 @@ def test_placebo_scores_are_persistent_and_deterministic(small_panel, cfg):
     idx = pd.MultiIndex.from_product([dates[:3], list("ABCD")], names=["date", "ticker"])
     constant = pd.Series([1.0, 2.0, 3.0, 4.0] * 3, index=idx)
     assert score_persistence(constant) == 1.0
+
+
+def test_cli_reports_version(capsys):
+    import pytest
+
+    from rcq import __version__
+
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert __version__ in capsys.readouterr().out
