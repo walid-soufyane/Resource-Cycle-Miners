@@ -1,0 +1,81 @@
+\section{Implementation}\label{sec:implementation}
+
+\subsection{Software architecture}
+
+The project is a Python package (\texttt{rcq}) with a command-line interface. Figure~\ref{fig:pipeline}
+shows the flow of data. Each stage is a separate module with unit tests, and the configuration
+file is the single source of every assumption; its hash is stored with every result.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.45cm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.9cm, text width=2.55cm, fill=white},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box] (data) {CSV bundle\\ \texttt{data.loaders}};
+\node[box, right=of data] (val) {Validation\\ \texttt{data.validation}};
+\node[box, right=of val] (pit) {Point-in-time\\ panel \texttt{panel}};
+\node[box, right=of pit] (sig) {Scores\\ \texttt{signals}};
+\node[box, below=0.9cm of sig] (port) {Portfolio rules\\ \texttt{portfolio}};
+\node[box, left=of port] (bt) {Daily engine\\ \texttt{backtest}, \texttt{costs}};
+\node[box, left=of bt] (eval) {Evaluation\\ \texttt{metrics}, \texttt{analysis}};
+\node[box, left=of eval] (rep) {Tables, figures,\\ macros \texttt{reporting}};
+\node[box, above=0.9cm of data, fill=gray!10] (syn) {Synthetic worlds\\ \texttt{data.synthetic}};
+\draw[arr] (syn) -- (data);
+\draw[arr] (data) -- (val);
+\draw[arr] (val) -- (pit);
+\draw[arr] (pit) -- (sig);
+\draw[arr] (sig) -- (port);
+\draw[arr] (port) -- (bt);
+\draw[arr] (bt) -- (eval);
+\draw[arr] (eval) -- (rep);
+\end{tikzpicture}
+\caption{Research pipeline. Every arrow passes only information dated on or before the signal date;
+the synthetic generator replaces licensed data in this document.}\label{fig:pipeline}
+\end{figure}
+
+\subsection{Timing}
+
+Signals are computed from data available at the close of the last trading day of month $t$.
+Trades execute at the close $\ell$ trading days later ($\ell=1$ in the primary specification), so
+the return of the execution day is \emph{not} earned by the new positions. Between rebalances,
+positions drift with total returns; cash, including the cash created by the overlay or by caps,
+earns the daily risk-free rate. A unit test checks that a weight function which ``knows'' the next
+day's return cannot profit from it with $\ell=1$.
+
+\subsection{Transaction costs}
+
+The cost of trading $Q_i$ (currency units) in security $i$ is
+\begin{equation}\label{eq:costs}
+  \mathrm{TC}_i = \kappa\,|Q_i| \left[\frac{c_{\mathrm{comm}} + h(\mathrm{ME}_i)}{10^4}
+  + \eta\,\sigma^{\mathrm{d}}_i \left(\frac{|Q_i|}{\mathrm{ADV}_i}\right)^{\beta}\right],
+\end{equation}
+with commission $c_{\mathrm{comm}}=2$ bp, half-spread $h=5$, 10 or 25 bp for market capitalisations
+above $10^{10}$, between $2\times10^9$ and $10^{10}$, and below $2\times10^9$, impact coefficient
+$\eta=0.5$, daily volatility $\sigma^{\mathrm{d}}$, exponent $\beta=0.5$ (the square-root law;
+\citealp{almgren2005} estimate an exponent close to 0.6) and a stress multiplier $\kappa$ (1 in the
+primary case, 2 and 3 in the cost stress test). Unknown liquidity is treated as 100\% participation.
+The parameters are assumptions, not estimates; mining small caps can be considerably more expensive
+to trade, which is why the stress test matters. Costs are deducted from cash at execution and the
+portfolio is sized net of the estimated cost.
+
+\subsection{The backtest engine}
+
+The engine works on a daily calendar. On each day it (i) marks positions to market with total
+returns (a missing return during a trading halt counts as zero until trading resumes, when the full
+move is applied); (ii) accrues interest on cash; (iii) converts positions in securities that have
+stopped trading into cash at their delisting return; and (iv) on execution days, trades to the target
+weights, skipping names without a price that day and names inside the no-trade band. It records the
+daily net asset value, gross returns (before costs), exposure, turnover, costs and holdings.
+
+\subsection{Testing}
+
+The test suite (Appendix~\ref{app:tests}) covers configuration parity, point-in-time joins, data
+validation, every signal formula, portfolio constraints, cost arithmetic, backtest accounting,
+delistings, statistics and the end-to-end pipeline. Two tests guard against look-ahead in the whole
+feature pipeline: (i) \emph{truncation invariance}: building the panel on data truncated at date
+$\bar t$ (dropping every price after $\bar t$ and every report published after $\bar t$) must
+reproduce exactly the panel rows dated on or before $\bar t$; and (ii) \emph{future perturbation}:
+randomly altering prices, volumes, fundamentals and commodity prices after $\bar t$ must leave every
+earlier feature and score unchanged.

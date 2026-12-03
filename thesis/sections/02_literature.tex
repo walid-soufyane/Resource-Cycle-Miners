@@ -1,0 +1,118 @@
+\section{Market context and related literature}\label{sec:literature}
+
+\subsection{Commodity cycles}
+
+Commodity prices move in long swings as well as short shocks. Using band-pass filters on real
+prices since 1865, \citet{erten2013} identify four super-cycles of roughly 30 to 40 years whose
+amplitude is 20 to 40 percent above or below the long-run trend, and find that non-oil
+super-cycles follow world GDP, which suggests that they are mainly driven by demand. For mining
+companies this matters twice: revenues move with prices, and investment decisions taken at the top
+of a cycle (new mines, acquisitions) are paid for in the downturn that follows.
+
+Supply is also becoming more concentrated and more political. The International Energy Agency's
+2025 critical-minerals outlook reports that a broad group of energy-related minerals is subject to
+some form of export control and emphasises vulnerability to supply shocks even when global balances
+look adequate \citep{iea2025}; the agency's 2026 release notes that prices of several critical
+minerals rebounded in 2025 and early 2026 as supply tightened, a move amplified by new export
+restrictions \citep{iea2026}. The USGS \emph{Mineral Commodity Summaries} provide the standard
+public statistics on production and reserves by country \citep{usgs2026}. These sources motivate
+attention to jurisdiction and policy risk, but none of them is used as a trading signal here:
+annual and revised statistics are hard to date point-in-time.
+
+\subsection{Commodity futures returns, the theory of storage and carry}
+
+The theory of storage \citep{kaldor1939,working1949,brennan1958} explains the relation between
+spot and futures prices through the cost of storage and a \emph{convenience yield} that is high
+when inventories are scarce. \citet{fama1987} provide early evidence that the futures basis varies
+with inventory conditions. \citet{gorton2006} construct an equally weighted index of commodity
+futures from July 1959 and document that fully collateralised commodity futures earned returns
+and Sharpe ratios similar to equities while being negatively correlated with stocks and bonds.
+\citet{gorton2013} show, for 31 commodities, that the convenience yield is a decreasing,
+non-linear function of inventories and that the basis, past futures and spot returns and spot
+volatility reflect the state of inventories and are informative about futures risk premia.
+\citet{szymanowska2014} decompose commodity returns into spot and term premia and find sizable
+spot premia when sorting on the basis, momentum, volatility and other variables.
+\citet{koijen2018} generalise the idea of \emph{carry} to all asset classes, including commodities,
+and show that it predicts returns both in the cross-section and in the time series, while noting
+that carry strategies perform poorly in global recessions.
+
+\subsection{Momentum and term structure in commodities}
+
+\citet{erb2006} discuss strategic and tactical uses of commodity futures. \citet{miffre2007}
+examine 56 momentum and contrarian strategies and report that a number of momentum strategies
+are profitable at horizons of one to twelve months, while contrarian strategies are not.
+\citet{fuertes2010} combine momentum and term-structure signals and find that the double sort
+outperforms either signal alone. \citet{moskowitz2012} document time-series momentum across
+futures markets including commodities, and \citet{asness2013} find value and momentum premia
+across asset classes. \citet{tang2012} caution that the growth of index investment changed the
+behaviour of commodity prices, so relationships estimated on older samples may not hold today.
+
+\subsection{From commodities to mining equities}
+
+Mining equities are not the same exposure as commodity futures. \citet{tufano1998} studies North
+American gold miners and reports that the average mining stock moved about two percent for each
+one-percent change in the gold price, but that exposures varied considerably over time and across
+firms, and were lower for firms that hedged more. The economic reason is operating leverage: if a
+producer sells at price $P$ with unit cash cost $C$, its operating profit is proportional to
+$P-C$ and its elasticity to the price is
+\begin{equation}\label{eq:ol}
+  \frac{\partial \ln (P - C)}{\partial \ln P} = \frac{P}{P - C} = \frac{1}{m},\qquad m = \frac{P-C}{P},
+\end{equation}
+the inverse of the cash margin $m$. High-cost producers are therefore the most sensitive to
+commodity moves in both directions. In the cross-section of equities more generally,
+\citet{novymarx2011} finds that operating leverage predicts returns and helps explain why the
+value premium is stronger within industries than across them.
+
+\subsection{Quality, investment and issuance}
+
+Gross profitability predicts returns \citep{novymarx2013}, and the five-factor model adds
+profitability and investment factors to market, size and value \citep{fama2015}. High asset growth
+and high capital investment are followed by lower returns \citep{titman2004,cooper2008}, and so is
+net share issuance \citep{pontiff2008}. \citet{asness2019} combine profitability, growth, safety
+and payout into a ``quality'' score. For miners, cost position (the margin above all-in sustaining
+costs), restraint in capital spending at the top of the cycle, low dilution and modest leverage are
+the industry-specific versions of these characteristics. Book-to-market value \citep{fama1992,fama1993}
+is the classic valuation signal, but for cyclical producers earnings-based multiples look cheapest
+at the top of the cycle, when earnings are temporarily high, which is why value is combined here
+with signals about the cycle itself rather than used alone.
+
+\subsection{Country and policy risk}
+
+\citet{erb1996} examine political, economic and financial country-risk ratings and find that they
+contain information about expected returns; riskier countries may simply offer higher expected
+returns as compensation. The World Bank's Worldwide Governance Indicators (WGI) summarise six
+dimensions of governance from many perception surveys \citep{kaufmann2011}; the 2025 revision
+changed the methodology and recalculated estimates back to 1996 \citep{wgi2025}, which makes
+current downloads unsuitable as point-in-time history. The Fraser Institute's annual survey of
+mining executives ranks jurisdictions on policy perception and mineral potential
+\citep{fraser2026}. Because the evidence suggests that country risk can be priced, this thesis
+treats it as a \emph{risk control} (a screen and a cap), not as a return signal.
+
+\subsection{Disclosure standards for reserves and costs}
+
+Reserve and resource disclosures follow national codes: NI 43-101 in Canada \citep{csa43101}, the
+JORC Code in Australia \citep{jorc2012}, and, for SEC registrants, the subpart 1300 rules adopted in
+October 2018 with compliance required from fiscal years beginning on or after 1 January 2021
+\citep{sec2018}. The World Gold Council's guidance on all-in sustaining costs (AISC), first issued
+in 2013 and updated in 2018, standardised the most widely reported unit-cost metric for gold
+producers \citep{wgc2018}. These standards make reserve life and unit costs observable, but only
+annually or quarterly, with reporting lags, and with judgement in price assumptions; they are
+therefore used cautiously (Table~\ref{tab:signal-tiers}).
+
+\subsection{Backtest integrity}
+
+Survivorship bias inflates performance when failed firms are dropped from the sample
+\citep{brown1992}, and missing delisting returns bias returns upward because performance-related
+delistings are typically large losses \citep{shumway1997}; \citet{shumway1999} estimate that a
+corrected return of $-55\%$ for missing performance-related delisting returns removes the bias in
+Nasdaq data. International equity databases contain errors that require screening
+\citep{ince2006}. Trading costs eliminate many published anomalies, especially high-turnover ones
+\citep{novymarx2016}; market impact grows less than linearly with order size \citep{almgren2005}.
+Testing many variants and reporting the best inflates significance
+\citep{harvey2016,harvey2015,bailey2014pseudo}; \citet{bailey2012} propose the probabilistic
+Sharpe ratio, and \citet{bailey2014dsr} the deflated Sharpe ratio, which raises the bar for the
+number of trials. \citet{lo2002} derives the sampling distribution of Sharpe ratios and
+\citet{ledoit2008} propose robust bootstrap tests of Sharpe-ratio differences; the stationary
+bootstrap of \citet{politis1994} preserves serial dependence. Finally, anomaly returns tend to
+shrink after publication \citep{mclean2016} and many fail to replicate once microcaps are
+handled carefully \citep{hou2020}, which argues for modest expectations.

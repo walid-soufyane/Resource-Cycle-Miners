@@ -1,0 +1,114 @@
+\section{Primary configuration}\label{app:config}
+
+The primary specification is the file \path{configs/default.yaml}, identical to the defaults in
+\path{src/rcq/config.py} (a unit test checks that they match). Its main values are summarised
+below; Sections~\ref{sec:universe}--\ref{sec:implementation} define each item.
+
+\begin{table}[H]
+\centering\small
+\caption{Primary specification at a glance.}\label{tab:config}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Item & Value \\
+\midrule
+Signal dates & last trading day of each month from January 2007 \\
+Execution & close of the next trading day; monthly rebalancing; 0.5 pp no-trade band \\
+Commodity regime & 12-month momentum and carry, equal weights; 36-month volatility; clip $\pm 2$ \\
+Operating leverage & $1/\max(m, 0.05)$, capped at 20; AISC margin if reported, else EBITDA margin \\
+Pillars & Cycle, Quality, Value with equal weights; 5\% winsorisation \\
+Selection & buy top 40\%, keep while in top 50\%; 10 to 25 names \\
+Weights & inverse 126-day volatility (floor 10\%) \\
+Caps & 10\% per name; 40\% per commodity; 40\% per country; 20\% high-risk jurisdictions; liquidity at 10\% of ADV over 5 days for a 50m fund \\
+Overlay & linear from 100\% exposure at $A_t=-0.25$ to 50\% at $A_t=-1$ \\
+Costs & 2 bp commission; 5/10/25 bp half-spread by size; impact $0.5\,\sigma^{\mathrm{d}}(Q/\mathrm{ADV})^{0.5}$ \\
+Missing delisting returns & $-55\%$ performance, $0\%$ merger, $-30\%$ other \\
+Reporting lags (if no date) & 60 days quarterly, 120 days annual and segment data, 365 days after year end for country risk \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproduction}\label{app:repro}
+
+\begin{small}
+\begin{verbatim}
+git clone https://github.com/walid-soufyane/resource-cycle-miners.git
+cd resource-cycle-miners
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+pytest
+python scripts/generate_results.py
+cd thesis && latexmk -pdf thesis.tex
+\end{verbatim}
+\end{small}
+
+\noindent The commands run the unit and look-ahead tests, regenerate every synthetic table, figure
+and macro, and rebuild this document. With your own licensed, point-in-time data in the documented
+schema, validate it and label the results explicitly:
+
+\begin{small}
+\begin{verbatim}
+rcq validate --data data/real
+python scripts/generate_results.py --data data/real --status REAL \
+    --tag real --out thesis/generated_real
+\end{verbatim}
+\end{small}
+
+The synthetic results are deterministic given the seeds in the configuration and the script
+(headline worlds: seed 7; Monte Carlo worlds: seeds 1--\rcqMcSeeds). Software versions used for this
+document: Python 3.13, NumPy 2.5, pandas 3.0, Matplotlib 3.11, TeX Live 2023.
+
+\section{Test inventory}\label{app:tests}
+
+\begin{table}[H]
+\centering\small
+\caption{Automated tests (run with \texttt{pytest}).}\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+File & What is checked \\
+\midrule
+\texttt{test\_config.py} & YAML equals in-code defaults; invalid labels, lags and quantiles rejected; numeric strings coerced \\
+\texttt{test\_pit.py} & availability dates, as-of snapshots, latest-period splits, country-risk publication lag \\
+\texttt{test\_validation.py} & duplicates, non-positive prices, reports before period end, prices after delisting, survivorship, stale prices, units, jumps, revenue splits \\
+\texttt{test\_commodity\_features.py} & as-of sampling, momentum and carry formulas, contango sign, bounds, missing components, truncation invariance \\
+\texttt{test\_fundamentals.py} & margins, AISC preference, net debt/EBITDA, prior-year matching, joint availability, default lags, operating-leverage floor and cap \\
+\texttt{test\_signals.py} & winsorised $z$-scores, missing components, pillar sign conventions, Cycle sign flip in loose regimes, composite weights \\
+\texttt{test\_lookahead.py} & full-panel truncation invariance, future perturbation, unpublished reports invisible, delisted firms leave the universe \\
+\texttt{test\_portfolio.py} & entry/exit buffer, holding limits, randomised cap feasibility, cash residual, overlay ramp, liquidity caps, constraints on real panel dates \\
+\texttt{test\_costs.py} & zero and monotone costs, formula, spread buckets, multiplier, missing liquidity \\
+\texttt{test\_backtest.py} & NAV accounting, execution lag, no profit from same-day information, exact costs, delisting returns, risk-free cash, no-trade band \\
+\texttt{test\_metrics.py} & compounding, drawdown, Sharpe, beta, PSR/DSR properties, stationary bootstrap, Newey--West \\
+\texttt{test\_synthetic\_and\_pipeline.py} & generator determinism and labels, common random numbers, CLI, labelled outputs, status cannot be upgraded, persistent placebo \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Additional synthetic results: null world}\label{app:null}
+
+This appendix reports the robustness checks of Section~\ref{sec:results} for the null world, in
+which no predictive effect exists. All results are SYNTHETIC.
+
+\input{generated/tables/null_funnel}
+\input{generated/tables/null_sensitivity_summary}
+\input{generated/tables/null_cost_stress}
+\input{generated/tables/null_subperiods}
+\input{generated/tables/null_regimes}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{null_ablations}
+\caption{Null world (SYNTHETIC): single-pillar ablations.}\label{fig:null-ablations}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{null_sensitivity}
+\caption{Null world (SYNTHETIC): net Sharpe ratios of all sensitivity trials; the star marks the
+primary specification.}\label{fig:null-sensitivity}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{null_placebo}
+\caption{Null world (SYNTHETIC): placebo distribution of Sharpe ratios; the vertical line marks RCQ.}\label{fig:null-placebo}
+\end{figure}

@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resource-cycle-miners"
+version = "0.1.0"
+description = "Point-in-time research framework and backtester for a resource-cycle quality (RCQ) strategy on mining equities."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Walid Soufyane" }]
+keywords = ["quant", "mining", "commodities", "backtesting", "point-in-time", "research"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = ["numpy>=1.24", "pandas>=2.2", "matplotlib>=3.9", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.scripts]
+rcq = "rcq.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/walid-soufyane/resource-cycle-miners"
+Issues = "https://github.com/walid-soufyane/resource-cycle-miners/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]  # long LaTeX captions and table specs are clearer on one line
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["E402"]

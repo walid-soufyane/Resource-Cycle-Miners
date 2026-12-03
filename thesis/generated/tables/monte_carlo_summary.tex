@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Monte Carlo controls: mean (standard deviation) across 10 independent synthetic worlds per control.}
+\label{tab:monte-carlo}
+\begin{tabular}{lrr}
+\toprule
+Statistic & Planted world & Null world \\
+\midrule
+Cycle IC & 0.042 (0.030) & 0.007 (0.024) \\
+Quality IC & 0.029 (0.017) & 0.004 (0.015) \\
+Value IC & -0.008 (0.010) & -0.003 (0.009) \\
+Composite IC & 0.030 (0.023) & 0.004 (0.017) \\
+Active vs benchmark & -3.6\% (3.3\%) & -4.1\% (5.2\%) \\
+Active vs IV universe & -0.1\% (2.3\%) & -1.7\% (1.7\%) \\
+IR vs IV universe & -0.06 (0.25) & -0.28 (0.27) \\
+Share active vs IV $>0$ & 40.0\% & 20.0\% \\
+Share with cycle $t_{NW}>1.96$ & 40.0\% & 10.0\% \\
+Share with quality $t_{NW}>1.96$ & 60.0\% & 0.0\% \\
+Share with value $t_{NW}>1.96$ & 0.0\% & 0.0\% \\
+Share with composite $t_{NW}>1.96$ & 50.0\% & 0.0\% \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize \textit{Data status: SYNTHETIC.} Planted world: commodity drift and a capital-discipline premium are built into the generator. Null world: identical random draws with both links switched off. Every statistic is computed by the same pipeline used for real data. The last rows give the share of worlds whose Newey-West $t$-statistic for the mean IC exceeds 1.96; in the null world this is the empirical false-positive rate.\end{minipage}
+\end{table}

@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Data: never commit market data (licences) - only the schema README is tracked
+data/*
+!data/README.md
+
+# Run outputs (regenerate with the CLI / scripts)
+results/
+logs/
+
+# LaTeX build artefacts (thesis/thesis.pdf and thesis/generated/ ARE tracked)
+thesis/*.aux
+thesis/*.bbl
+thesis/*.blg
+thesis/*.log
+thesis/*.out
+thesis/*.toc
+thesis/*.lof
+thesis/*.lot
+thesis/*.fls
+thesis/*.fdb_latexmk
+thesis/*.synctex.gz
+
+# Secrets and local settings
+.env
+*.env
+credentials*.json
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

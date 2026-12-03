@@ -1,0 +1,149 @@
+\section{Investable universe}\label{sec:universe}
+
+\subsection{What can and cannot be traded}
+
+The strategy holds \emph{listed mining equities} only. Commodity futures are used as
+\emph{information} about market conditions, not as positions; physical resources in the ground,
+royalty streams on unlisted projects and offtake contracts are not investable for this strategy
+and appear only indirectly, through the companies that own them. A commodity-futures sleeve is a
+natural extension (Section~\ref{sec:conclusion}) but would require roll modelling, margin and
+futures-specific costs that are outside the present scope.
+
+\subsection{Eligible securities}
+
+Candidates are listed producers of metals and minerals with a commodity signal. With real data
+the candidate list should be built point-in-time from an industry classification (for example
+Standard Industrial Classification codes 1000--1099 from SEC EDGAR, or a licensed classification
+such as GICS ``Metals \& Mining''), including companies that later delisted. On each month-end
+signal date $t$ a security is eligible only if it passes every rule of Table~\ref{tab:eligibility},
+evaluated with information available at $t$. Rules are applied in the order shown, and the first
+failing rule is recorded so that the eligibility funnel can be audited
+(Table~\ref{tab:planted-funnel}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Eligibility rules (primary configuration).}\label{tab:eligibility}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Rule & Definition at signal date $t$ \\
+\midrule
+Listed & listing date $\le t <$ delisting date (unknown future delistings do not matter) \\
+Fresh price & last valid price at most 5 trading days old \\
+History & at least 252 daily price observations \\
+Price & last close $\ge$ 1 (base currency) \\
+Size & market capitalisation $\ge 3\times10^{8}$ \\
+Liquidity & 63-day median daily traded value $\ge 2\times10^{6}$ \\
+Trading activity & share of zero-return days over 63 days $\le$ 50\% \\
+Fundamentals & a report is available (report date $\le t$) and its period ended at most 550 days earlier \\
+Producer & trailing-twelve-month revenue $> 0$ and EBITDA $> 0$ \\
+Commodity coverage & at least 50\% of revenue from commodities with a signal \\
+Jurisdiction & exposure-weighted country risk score $\le 1.5$ (when available) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The producer filter excludes explorers and developers: their value depends on financing and
+drilling outcomes rather than on current margins, their data are sparse and their liquidity is
+poor. The filter means the strategy is not a play on discovery.
+
+\subsection{Benchmark and baselines}
+
+The official benchmark is the \emph{cap-weighted eligible universe}, rebalanced monthly with no
+trading costs (an index convention). It is built from the same data as the strategy, which avoids
+licensing an index and guarantees that strategy and benchmark see the same securities. An
+investable external reference can be supplied as an optional series; one example is the iShares
+MSCI Global Metals \& Mining Producers ETF, whose underlying index \emph{excludes} gold and silver
+producers \citep{ishares2026}, so it is not a like-for-like benchmark for a universe that includes
+them. Two simple baselines, the \emph{equal-weighted} and the \emph{inverse-volatility-weighted}
+eligible universe (both net of costs), separate the effect of the weighting scheme from the effect
+of security selection.
+
+\section{Data and point-in-time design}\label{sec:data}
+
+\subsection{Required data}
+
+Table~\ref{tab:datasets} lists the datasets the code expects. All are long-format CSV files in
+one base currency; the schema is deliberately vendor-neutral so that licensed data can be exported
+into it without being redistributed with the code.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Datasets and their roles.}\label{tab:datasets}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.6cm}X@{}}
+\toprule
+Dataset & Key fields & Role and point-in-time requirement \\
+\midrule
+Security master & ticker, primary commodity, country, listing and delisting dates, delisting reason and return & Universe membership; must include delisted firms \\
+Daily prices & close, adjusted close, volume, market capitalisation & Returns, liquidity, size, risk \\
+Fundamentals & TTM revenue and EBITDA, assets, debt, cash, book equity, shares, report date; optional AISC margin, reserve life & Quality, value, operating leverage; as first reported, dated by filing \\
+Commodities & spot or front price; optional next contract, tenor gap, inventory & Momentum, carry, optional inventory signal \\
+Revenue mix & revenue share by commodity, report date & Maps commodity signals to firms \\
+Country exposure & production share by country, report date & Jurisdiction risk and country caps \\
+Country risk & annual score, publication date & Jurisdiction screen and cap \\
+Risk-free rate & annualised rate & Cash return, Sharpe ratios \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Which signals are retained, optional or excluded}
+
+Table~\ref{tab:signal-tiers} summarises the decision for every candidate signal considered.
+``Retained'' signals can be computed from widely available data; ``optional'' ones are implemented
+but switched off (weight zero) or used only when supplied, because they need licensed or manually
+collected data, or carry look-ahead or comparability risk; ``excluded'' ones are not implemented.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Candidate signals and their treatment.}\label{tab:signal-tiers}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Signal & Status & Reason \\
+\midrule
+Commodity time-series momentum & Retained & Monthly spot prices are public (e.g.\ World Bank Pink Sheet); well documented \\
+Futures carry (term structure) & Retained if data & Needs dated futures curves, usually licensed; drops out gracefully if absent \\
+Exchange inventories & Optional (weight 0) & Histories often licensed; partial coverage of total stocks \\
+Operating leverage (margin) & Retained & EBITDA margin from standard statements; AISC margin preferred where reported \\
+Asset growth, net issuance & Retained & Standard statements; strong prior evidence \\
+Net debt / EBITDA & Retained & Standard statements \\
+Book-to-market, EBITDA/EV & Retained & Standard statements plus market capitalisation \\
+Reserve life / replacement & Optional (weight 0) & Annual, manually collected, price-assumption dependent; M\&A distorts replacement ratios \\
+Country / jurisdiction risk & Risk control & Public indices exist but are revised; evidence suggests risk is priced \\
+Cost-curve percentile & Excluded & Industry cost curves are proprietary \\
+Analyst NAV, price/NAV & Excluded & Proprietary estimates, not point-in-time \\
+Permitting timelines & Excluded & No standardised, dated source \\
+Satellite / alternative data & Excluded & Proprietary; outside scope \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Point-in-time rules}\label{sec:pit}
+
+Look-ahead bias enters a backtest whenever a value is used before it was public. The code enforces
+one rule throughout: a record may be used on date $t$ only if its \emph{availability date} is on or
+before $t$. The availability date is the filing or publication date when known; otherwise it is
+the period end plus a conservative lag (60 days for quarterly reports, 120 days for annual reports
+and segment splits, and 365 days after year end for annual country-risk scores). Derived values
+such as year-on-year asset growth become available only once \emph{both} underlying reports are
+public. Fundamentals must be as first reported: restated values are a subtle source of look-ahead
+because restatements are known only later.
+
+\subsection{Survivorship, delistings and corporate actions}
+
+The security master must contain every firm that was a candidate at any time, including those that
+later delisted. When a held security stops trading, the engine converts the position to cash on
+the next trading day at its delisting return: the actual value when supplied, otherwise a
+conservative default by reason ($-55\%$ for performance-related delistings, following
+\citealp{shumway1999}; $0\%$ for mergers; $-30\%$ for other reasons). Price histories that end early
+without a delisting record are treated as ``other'' delistings. Returns use split- and
+dividend-adjusted prices; returns across trading halts are attributed to the day trading resumes.
+The validation module flags daily moves above 75\% (possible unadjusted splits), runs of unchanged
+prices (stale quotes), prices after a delisting date, reports dated before their period end,
+rates that look like percentages and the absence of any delisting (possible survivorship bias).
+
+\subsection{Licensing and redistribution}
+
+The repository ships no market data. Public sources that can be used include the World Bank
+commodity price data \citep{worldbank2026}, the WGI (licensed CC BY 4.0, \citealp{wgi2025}) and
+company filings. Equity prices that include delisted securities, dated fundamentals and futures
+curves generally require licences; users must check terms before use and must not commit such data
+to a public repository (the \texttt{.gitignore} excludes the data folder).

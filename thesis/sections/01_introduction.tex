@@ -1,0 +1,67 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{Motivation}
+
+Investors who want exposure to natural resources face a choice between instruments that behave
+very differently. Physical resources in the ground cannot be held by a portfolio; commodity
+futures give exposure to near-term prices but require rolling contracts and earn (or pay) the
+shape of the futures curve; and mining equities are claims on the residual cash flows of firms that
+extract, process and sell those resources. A mining share is therefore a levered and
+path-dependent claim on commodity prices. Its sensitivity to the price depends on the firm's costs,
+its hedging, its balance sheet and the life of its reserves, and its value depends on decisions
+about capital spending and share issuance that historically have been pro-cyclical.
+
+That combination suggests a natural research question for a systematic investor: \emph{can
+measurable commodity-market conditions, translated through each producer's economics, be combined
+with evidence of company quality and valuation to select mining equities that outperform a
+mining-equity benchmark after realistic costs, without look-ahead or survivorship bias?} This
+thesis does not claim that the answer is yes. Its aim is to define the question precisely enough
+that it can be tested, to build the software that tests it honestly, and to show, on synthetic
+markets where the truth is known, that the software can tell a real effect from noise.
+
+\subsection{What is new here, and what is not}
+
+None of the individual ingredients is new. Commodity momentum and carry are documented in
+futures markets \citep{erb2006,miffre2007,fuertes2010,moskowitz2012,koijen2018}; the theory of
+storage links the futures curve to inventories \citep{kaldor1939,working1949,brennan1958,fama1987,gorton2013};
+the sensitivity of gold-mining shares to gold prices varies with firm characteristics
+\citep{tufano1998}; and profitability, investment and issuance characteristics are related to
+equity returns \citep{novymarx2013,cooper2008,pontiff2008,fama2015}. The contribution is the
+\emph{combination} and the \emph{discipline}:
+
+\begin{enumerate}
+  \item A \textbf{Cycle} score that transmits commodity conditions to individual producers through
+        their revenue mix and their operating leverage, so that the same commodity signal favours
+        high-cost producers when conditions are tight and low-cost producers when they are loose
+        (Section~\ref{sec:signals}).
+  \item A transparent separation between what is retained, what is optional and what is excluded
+        because the data are proprietary, unreliable or prone to look-ahead (Table~\ref{tab:signal-tiers}).
+  \item A point-in-time research pipeline with explicit reporting lags, delisting returns, an
+        eligibility funnel, execution lags, trading costs and tests that fail if any feature uses
+        information from the future (Sections~\ref{sec:data} and~\ref{sec:implementation}).
+  \item A pre-specified evaluation design: weighting-matched and cap-weighted benchmarks,
+        single-pillar ablations, information coefficients with autocorrelation-robust $t$-statistics,
+        deflated Sharpe ratios for the full set of trials, a placebo test, cost stress and, on
+        synthetic data, positive and negative controls (Section~\ref{sec:validation}).
+\end{enumerate}
+
+\subsection{What the reader should and should not conclude}
+
+All numbers in Section~\ref{sec:results} come from synthetic data. They answer a narrow question,
+namely whether the pipeline recovers effects that are planted in the data and does not find
+effects that are absent. They say nothing about whether RCQ would have worked in real markets,
+and they must not be cited as investment evidence. Section~\ref{sec:data} lists the licensed data
+that a real test needs and Section~\ref{sec:risks} explains why even a successful real backtest
+would not guarantee future performance.
+
+\subsection{Structure}
+
+Section~\ref{sec:literature} reviews the market context and the literature.
+Section~\ref{sec:hypotheses} states the hypotheses and what would falsify them.
+Section~\ref{sec:universe} defines the investable universe and Section~\ref{sec:data} the data and
+the point-in-time rules. Sections~\ref{sec:signals} and~\ref{sec:portfolio} define the signals and
+the portfolio rules, and Section~\ref{sec:implementation} the execution, cost model and backtest
+engine. Section~\ref{sec:validation} sets out the validation plan, Section~\ref{sec:results} reports
+the synthetic validation, Section~\ref{sec:risks} discusses risks and limitations and
+Section~\ref{sec:conclusion} concludes with a research agenda. The appendices list the primary
+configuration, the reproduction commands and the test inventory.

@@ -1,0 +1,208 @@
+\section{Results}\label{sec:results}
+
+\subsection{Status of results on real data}
+
+\statusbox{\textbf{Real-data results: not yet available.} No licensed point-in-time dataset of
+mining equities, fundamentals and futures curves was available when this thesis was written, and
+no historical observations were invented. Every number below is computed from \emph{synthetic}
+data. The tables and figures carry the label ``SYNTHETIC''. They show how the pipeline behaves when
+the truth is known; they are not evidence about real mining equities and must not be cited as
+such.}
+
+\subsection{The synthetic markets}
+
+The headline planted and null worlds (seed 7) each contain \RcqPlantedSecurities{} producers over
+2004--2024, of which \RcqPlantedDelisted{} delist in the planted world (failures and takeovers) and
+\RcqNullDelisted{} in the null world; the null world has fewer failures because, without planted
+commodity drift, busts are shallower. Backtests run from \RcqPlantedStart{} to \RcqPlantedEnd{}
+(\RcqPlantedMonths{} months). On average \RcqPlantedAvgEligible{} securities are eligible per
+signal date in the planted world and \RcqNullAvgEligible{} in the null world.
+Table~\ref{tab:planted-funnel} shows which rules remove the rest; in the planted world the
+producer filter (negative EBITDA) is the most frequent reason, followed by size and liquidity.
+
+\input{generated/tables/planted_funnel}
+
+\subsection{Signal diagnostics: do the scores carry information?}
+
+Tables~\ref{tab:planted-diagnostics} and~\ref{tab:null-diagnostics} report rank information
+coefficients (IC) and quintile spreads. In the planted world the composite score has a mean IC of
+\RcqPlantedCompositeIC{} with a Newey--West $t$-statistic of \RcqPlantedCompositeICt{}; the Cycle
+pillar carries most of the information (IC \RcqPlantedCycleIC, $t=\RcqPlantedCycleICt$), Quality
+a smaller amount (IC \RcqPlantedQualityIC, $t=\RcqPlantedQualityICt$), and Value none
+(IC \RcqPlantedValueIC), which is correct: no value effect was planted. In the null world the
+composite IC is \RcqNullCompositeIC{} ($t=\RcqNullCompositeICt$).
+
+One result deserves emphasis. In the null world the Cycle pillar has an IC of \RcqNullCycleIC{}
+with $t=\RcqNullCycleICt$, nominally significant at the 5\% level although no effect exists. Commodity
+conditions are persistent, so the Cycle score's IC is autocorrelated for years and even
+Newey--West standard errors understate its sampling variability. A single world, like a single
+historical sample, can therefore produce a convincing false positive. The Monte Carlo controls
+below measure how often this happens.
+
+\input{generated/tables/planted_diagnostics}
+\input{generated/tables/null_diagnostics}
+
+\subsection{Monte Carlo controls}
+
+Table~\ref{tab:monte-carlo} and Figure~\ref{fig:monte-carlo} repeat the core experiment on
+\rcqMcSeeds{} independent worlds per control. With planted effects, the mean composite IC is
+\RcqMcPlantedCompositeIC{} (Cycle \RcqMcPlantedCycleIC, Quality \RcqMcPlantedQualityIC); without
+them it is \RcqMcNullCompositeIC{} (Cycle \RcqMcNullCycleIC, Quality \RcqMcNullQualityIC). The
+composite's Newey--West $t$-statistic exceeds 1.96 in \RcqMcPlantedCompositeReject{} of planted
+worlds and in \RcqMcNullCompositeReject{} of null worlds, and for the Cycle pillar alone in
+\RcqMcPlantedCycleReject{} and \RcqMcNullCycleReject{} respectively; the null-world shares are
+empirical false-positive rates, to be compared with the nominal 2.5\% of a one-sided 5\% test. At
+the portfolio level, RCQ's net return relative to the inverse-volatility universe averages
+\RcqMcPlantedActiveIv{} a year in planted worlds (positive in \RcqMcPlantedSharePos{} of them) and
+\RcqMcNullActiveIv{} in null worlds (positive in \RcqMcNullSharePos). The difference between the
+two, \RcqMcActiveIvGap{} a year, is what the planted information is worth to this long-only
+implementation after costs; it is of the same order as the extra trading costs RCQ pays relative to
+the inverse-volatility universe, so in these worlds the signal is detectable but only marginally
+exploitable as implemented. The pipeline therefore finds planted information and, on average, does
+not invent it; it also shows that a single sample, and even ten, is a weak basis for a claim (ten
+worlds per control give only a coarse estimate of the false-positive rate).
+
+\input{generated/tables/monte_carlo_summary}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{monte_carlo}
+\caption{Monte Carlo controls (SYNTHETIC). Left: mean monthly rank IC of each score in each of
+\rcqMcSeeds{} planted and \rcqMcSeeds{} null worlds. Right: annual net return of RCQ minus the
+inverse-volatility universe. Synthetic pipeline validation only.}\label{fig:monte-carlo}
+\end{figure}
+
+\subsection{Portfolio performance}
+
+Tables~\ref{tab:planted-summary} and~\ref{tab:null-summary} report the primary strategy, the
+ablations and the baselines. Three findings stand out.
+
+\paragraph{Selection adds value against a weighting-matched baseline when information exists.}
+In the planted world RCQ earns a Sharpe ratio of \RcqPlantedRcqSharpe{} against
+\RcqPlantedIvSharpe{} for the inverse-volatility universe; the bootstrap 95\% interval for the
+difference is [\RcqPlantedDiffIvLow, \RcqPlantedDiffIvHigh], so the gain is not statistically
+distinguishable from zero in this sample. The Cycle-only portfolio does better (difference
+\RcqPlantedCycleDiffIv{}, interval [\RcqPlantedCycleDiffIvLow, \RcqPlantedCycleDiffIvHigh]),
+consistent with the diagnostics: in this world Quality is weak and Value is noise, and equal pillar
+weights dilute the strongest signal. In the null world RCQ's Sharpe ratio difference against the
+same baseline is \RcqNullDiffIv{} (interval [\RcqNullDiffIvLow, \RcqNullDiffIvHigh]): no spurious
+selection skill.
+
+\paragraph{The benchmark and the weighting scheme can dominate.} In the planted world the
+cap-weighted benchmark returns \RcqPlantedBenchCagr{} a year (Sharpe \RcqPlantedBenchSharpe) and
+beats every inverse-volatility and equal-weighted portfolio, including RCQ (active return
+\RcqPlantedRcqActive, information ratio \RcqPlantedRcqIR). Persistent commodity trends in this world
+create stock-level momentum that a buy-and-hold cap-weighted index captures automatically, while
+monthly rebalancing towards risk-balanced weights sells winners; small producers also suffer most of
+the failures. In the null world, where there is no persistent drift, the equal-weighted universe
+slightly beats the benchmark instead. The lesson for a real test is that a strategy's comparison
+with a cap-weighted mining index mixes selection skill with size and weighting effects, which is
+why the weighting-matched baseline and the market-cap-weighted variants in the sensitivity grid are
+reported alongside it.
+
+\paragraph{Costs absorb a large part of a weak signal.} RCQ turns over \RcqPlantedRcqTurnover{} of
+the portfolio a year (one way) and pays \RcqPlantedRcqCostDrag{} a year in modelled costs, against
+\RcqPlantedIvCostDrag{} for the inverse-volatility universe. Doubling and tripling costs lowers the
+Sharpe ratio steadily (Table~\ref{tab:planted-costs}); in the sensitivity grid, quarterly
+rebalancing lowers the median cost drag by roughly a third.
+
+\input{generated/tables/planted_summary}
+\input{generated/tables/null_summary}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{planted_growth}
+\caption{Planted world (SYNTHETIC): growth of one unit and drawdowns for RCQ, the
+inverse-volatility and equal-weighted universes and the cap-weighted benchmark.}\label{fig:planted-growth}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{planted_ablations}
+\caption{Planted world (SYNTHETIC): single-pillar ablations (overlay off). The Cycle score with
+operating-leverage scaling leads; Quality and Value alone do not beat the benchmark.}\label{fig:planted-ablations}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{null_growth}
+\caption{Null world (SYNTHETIC): the same portfolios when no predictive effect exists. Differences
+reflect weighting, costs and chance.}\label{fig:null-growth}
+\end{figure}
+
+\subsection{Statistical inference}
+
+Tables~\ref{tab:planted-inference} and~\ref{tab:null-inference} separate two questions that are
+often confused. The probabilistic and deflated Sharpe ratios test whether a portfolio's
+\emph{absolute} Sharpe ratio is positive: in the null world RCQ's deflated Sharpe ratio is
+\RcqNullDsr{}, a ``significant'' result that reflects only the rising synthetic market. The
+relevant test of skill uses \emph{active} returns: RCQ's deflated active Sharpe ratio is
+\RcqNullDsrActive{} in the null world and \RcqPlantedDsrActive{} in the planted world, where RCQ
+trails the benchmark. Deflating for the \RcqPlantedTrials{} trials of the sensitivity grid raises
+the bar further. Under the hypotheses of Section~\ref{sec:hypotheses}, H4 is therefore not
+supported in either synthetic world, while H1 is supported in the planted world at the signal level.
+
+\input{generated/tables/planted_inference}
+\input{generated/tables/null_inference}
+
+\subsection{Robustness}
+
+\paragraph{Sensitivity.} Table~\ref{tab:planted-sensitivity} and Figure~\ref{fig:planted-sensitivity}
+show the full distribution over \RcqPlantedTrials{} trials. The median Sharpe ratio is
+\RcqPlantedSensMedianSharpe{} and the primary specification sits at the \RcqPlantedPrimaryPctile{}
+percentile, neither cherry-picked nor unusual. Cycle-heavy weights and quarterly rebalancing tend to
+do better in the planted world, but no variant beats the cap-weighted benchmark there; choosing the
+best variant after the fact would overstate performance, which is exactly what the deflated Sharpe
+ratio guards against.
+
+\input{generated/tables/planted_sensitivity_summary}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{planted_sensitivity}
+\caption{Planted world (SYNTHETIC): net Sharpe ratios of all sensitivity trials by rebalancing
+frequency; the star marks the primary specification.}\label{fig:planted-sensitivity}
+\end{figure}
+
+\paragraph{Placebo.} With random scores of matched persistence
+($\rho=\RcqPlantedPlaceboRho$; median placebo turnover \RcqPlantedPlaceboTurnover{}), the median
+placebo Sharpe ratio is \RcqPlantedPlaceboMedian{} in the planted world, and RCQ is at the
+\RcqPlantedPlaceboPctile{} percentile of the \RcqPlantedPlaceboRuns{} placebos
+(Figure~\ref{fig:planted-placebo}); in the null world it is at the \RcqNullPlaceboPctile{}
+percentile. Placebos still trade somewhat more than RCQ, so part of the gap reflects costs rather
+than information.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{planted_placebo}
+\caption{Planted world (SYNTHETIC): Sharpe ratios of \RcqPlantedPlaceboRuns{} random-score
+portfolios built with the primary construction; the vertical line marks RCQ.}\label{fig:planted-placebo}
+\end{figure}
+
+\paragraph{Costs, sub-periods and regimes.} Table~\ref{tab:planted-costs} reports the cost stress
+test, Table~\ref{tab:planted-subperiods} the development and hold-out halves, and
+Table~\ref{tab:planted-regimes} returns by commodity regime. RCQ trails the benchmark in both
+halves and in all three regimes, so its relative performance is not an artefact of one period.
+Figure~\ref{fig:planted-regime} shows the aggregate commodity tailwind that drives the overlay and
+the regime split. Null-world robustness results are in Appendix~\ref{app:null}.
+
+\input{generated/tables/planted_cost_stress}
+\input{generated/tables/planted_subperiods}
+\input{generated/tables/planted_regimes}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{planted_regime}
+\caption{Planted world (SYNTHETIC): market-capitalisation-weighted commodity tailwind $A_t$ of the
+eligible universe. Shaded months are below the overlay threshold.}\label{fig:planted-regime}
+\end{figure}
+
+\subsection{What the synthetic results do and do not show}
+
+They show that the implementation recovers planted effects at the signal level, does not create
+selection skill where none exists (on average), handles failures, costs and timing explicitly, and
+reports its own uncertainty. They also show, in a controlled setting, three ways in which a real
+signal can fail to become a profitable long-only portfolio: dilution by weaker pillars, trading
+costs, and benchmark effects unrelated to selection. They do \emph{not} show that RCQ works on real
+mining equities, that the chosen parameters are good, or that the magnitudes have any real-world
+meaning: the planted effect sizes were chosen by the author of the generator.

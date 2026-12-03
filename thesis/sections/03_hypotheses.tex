@@ -1,0 +1,47 @@
+\section{Investment hypotheses}\label{sec:hypotheses}
+
+The strategy rests on four hypotheses. Each is stated with the evidence that would count against
+it, so that a real-data test can reject it.
+
+\begin{description}[leftmargin=1.2em,style=nextline]
+  \item[H1 (Cycle transmission).] Commodity-market conditions that signal tightness (positive
+  time-series momentum, backwardation and, where measurable, low inventories) predict the
+  near-term returns of the producers of those commodities, and the effect is larger for producers
+  with higher operating leverage, $1/m$ in equation~\eqref{eq:ol}.
+  \emph{Evidence against:} a non-positive rank information coefficient of the Cycle score, or no
+  improvement of the Cycle score over the same score without operating-leverage scaling
+  (the ``Tailwind only'' ablation).
+
+  \item[H2 (Quality and capital discipline).] Among producers, a low-cost position, restrained
+  asset growth, low net share issuance and moderate leverage are associated with higher subsequent
+  risk-adjusted returns.
+  \emph{Evidence against:} a non-positive information coefficient of the Quality score after
+  accounting for the number of variants tried.
+
+  \item[H3 (Value as a complement).] Valuation (book-to-market and EBITDA-to-enterprise-value)
+  adds information once cycle conditions are controlled for.
+  \emph{Evidence against:} the Value-only ablation underperforms its weighting-matched baseline and
+  removing Value does not reduce composite performance.
+
+  \item[H4 (Implementable combination).] The equal-weighted combination of the three pillars,
+  implemented long-only with the constraints and costs of Section~\ref{sec:portfolio}, delivers a
+  higher Sharpe ratio than (a) the inverse-volatility-weighted eligible universe, which shares its
+  weighting scheme, and (b) the cap-weighted eligible universe, the official benchmark, with a
+  deflated Sharpe ratio above conventional confidence levels.
+  \emph{Evidence against:} bootstrap confidence intervals for the Sharpe-ratio differences that
+  include zero, a deflated Sharpe ratio below 0.95, or performance that depends on one sub-period,
+  one regime or one parameter value.
+\end{description}
+
+\paragraph{Null hypotheses and what is \emph{not} claimed.}
+For each hypothesis the null is that the signal has no predictive content once look-ahead,
+survivorship and costs are handled. The thesis does not claim that any hypothesis is true for real
+markets; it claims only that the pipeline tests them correctly. A strategy can also fail H4 while
+H1--H3 hold, because long-only constraints, costs and benchmark composition can absorb a genuine
+but weak signal; the synthetic results in Section~\ref{sec:results} illustrate exactly this case.
+
+\paragraph{Why these signals and not others.}
+Each retained signal has (i) an economic mechanism (storage, operating leverage, capital
+allocation), (ii) prior evidence in related markets, and (iii) a definition that can be computed
+from data available on the signal date. Signals that fail (iii) are excluded or kept optional
+(Table~\ref{tab:signal-tiers}).

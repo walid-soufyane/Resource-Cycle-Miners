@@ -1,0 +1,2 @@
+level,dataset,check,message,count
+INFO,fundamentals,default_report_lag,rows without report_date get the configured default lag,485

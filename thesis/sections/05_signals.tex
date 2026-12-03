@@ -1,0 +1,94 @@
+\section{Signal construction}\label{sec:signals}
+
+Notation: $t$ is a month-end signal date, $c$ a commodity, $i$ a company and $\mathcal{U}_t$ the set
+of eligible companies at $t$. All inputs are observed on or before $t$.
+
+\subsection{Commodity regime scores}
+
+Let $P_{c,t}$ be the last commodity price observed on or before $t$ (stale by at most ten days)
+and $r_{c,t} = \ln P_{c,t} - \ln P_{c,t-1}$ the monthly log return. Trailing volatility is
+\begin{equation}
+  \sigma_{c,t} = \sqrt{12}\;\mathrm{sd}\bigl(r_{c,t-35},\dots,r_{c,t}\bigr)
+\end{equation}
+(36 months, at least 24 observations). With look-back $L$ (12 months in the primary
+specification) and skip $s$ (0), momentum and carry are
+\begin{align}
+  \mathrm{MOM}_{c,t} &= \ln P_{c,t-s} - \ln P_{c,t-s-L},\\
+  \mathrm{CARRY}_{c,t} &= \frac{\ln F^{(1)}_{c,t} - \ln F^{(2)}_{c,t}}{T^{(2)} - T^{(1)}},
+\end{align}
+where $F^{(1)}$ and $F^{(2)}$ are the front and next futures prices and $T^{(2)}-T^{(1)}$ the time
+between their maturities in years; positive carry means backwardation. Each component is turned
+into a bounded score by risk-scaling, clipping at $\pm k$ ($k=2$) and dividing by $k$:
+\begin{equation}
+  z^{\mathrm{mom}}_{c,t} = \frac{\mathrm{clip}\!\left(\dfrac{\mathrm{MOM}_{c,t}}{\sigma_{c,t}\sqrt{L/12}},\,-k,\,k\right)}{k},
+  \qquad
+  z^{\mathrm{carry}}_{c,t} = \frac{\mathrm{clip}\!\left(\mathrm{CARRY}_{c,t}/\sigma_{c,t},\,-k,\,k\right)}{k}.
+\end{equation}
+An optional inventory score uses $-(\ln I_{c,t}-\bar\mu)/\bar\sigma$ over a 60-month window, so
+that low inventories are positive. The commodity regime is the weighted mean of the components
+that are available,
+\begin{equation}\label{eq:regime}
+  R_{c,t} = \frac{\sum_{j} w_j \, z^{j}_{c,t}\,\mathbf{1}\{z^{j}_{c,t}\ \text{observed}\}}
+               {\sum_{j} w_j \,\mathbf{1}\{z^{j}_{c,t}\ \text{observed}\}} \in [-1,1],
+\end{equation}
+with $w_{\mathrm{mom}}=w_{\mathrm{carry}}=0.5$ and $w_{\mathrm{inv}}=0$. A missing component is skipped
+rather than treated as zero, so the score degrades gracefully when, for example, no futures curve is
+available.
+
+\subsection{Company exposure and the Cycle pillar}
+
+Let $\omega_{i,c,t}$ be company $i$'s latest available revenue share from commodity $c$,
+renormalised over the commodities with a signal (a 100\% weight on the primary commodity is used
+until a revenue split is published). The company's commodity \emph{tailwind} is
+\begin{equation}
+  \tau_{i,t} = \sum_c \omega_{i,c,t} R_{c,t}.
+\end{equation}
+Operating leverage follows equation~\eqref{eq:ol}: with cost margin $m_{i,t}$ (the reported AISC
+margin when available, otherwise the TTM EBITDA margin),
+\begin{equation}
+  \mathrm{OL}_{i,t} = \min\!\left(\max\!\left(\frac{1}{\max(m_{i,t}, \underline{m})},1\right),\ \overline{\mathrm{OL}}\right),
+  \qquad \underline{m}=0.05,\ \overline{\mathrm{OL}}=20.
+\end{equation}
+The floor avoids an infinite elasticity near break-even. The raw Cycle score scales the tailwind
+by operating leverage relative to the cross-sectional median,
+\begin{equation}\label{eq:cycle}
+  \mathrm{CYC}_{i,t} = \tau_{i,t} \cdot \frac{\mathrm{OL}_{i,t}}{\mathrm{median}_{j\in\mathcal{U}_t}\mathrm{OL}_{j,t}}.
+\end{equation}
+When $\tau_{i,t}>0$ the score favours higher-leverage producers of commodities in tight markets;
+when $\tau_{i,t}<0$ the sign flips and low-cost producers are preferred. Quality is the default in
+weak markets and leverage is rewarded only when commodity conditions support it.
+
+\subsection{Quality and Value pillars}
+
+Let $Z_t(\cdot)$ denote the cross-sectional $z$-score over $\mathcal{U}_t$ after winsorising at the
+5th and 95th percentiles. The Quality and Value pillars average the available component scores:
+\begin{align}
+  \mathrm{QUAL}_{i,t} &= \operatorname{mean}\Bigl\{Z_t(m_{i,t}),\ -Z_t(\mathrm{AG}_{i,t}),\ -Z_t(\mathrm{NI}_{i,t}),\ -Z_t(\mathrm{ND}_{i,t}/\mathrm{EBITDA}_{i,t})\Bigr\},\\
+  \mathrm{VAL}_{i,t}  &= \operatorname{mean}\Bigl\{Z_t(\mathrm{BE}_{i,t}/\mathrm{ME}_{i,t}),\ Z_t(\mathrm{EBITDA}_{i,t}/\mathrm{EV}_{i,t})\Bigr\},
+\end{align}
+with asset growth $\mathrm{AG}_{i,t} = A_{i,t}/A_{i,t-1y}-1$ and net issuance
+$\mathrm{NI}_{i,t} = \ln(S_{i,t}/S_{i,t-1y})$ computed from the reports closest to one year apart
+(within 45 days), net debt $\mathrm{ND} = $ debt $-$ cash, book equity $\mathrm{BE}$, current market
+capitalisation $\mathrm{ME}$ and enterprise value $\mathrm{EV}=\mathrm{ME}+\mathrm{ND}$. Reserve life
+can be added to Quality with a positive weight once point-in-time reserve statements are available.
+
+\subsection{Composite score}
+
+Each pillar is re-standardised so that the pillars contribute equally,
+\begin{equation}\label{eq:composite}
+  S_{i,t} = \frac{\pi_{\mathrm{cyc}}\,Z_t(\mathrm{CYC}_{i,t}) + \pi_{\mathrm{qual}}\,Z_t(\mathrm{QUAL}_{i,t}) + \pi_{\mathrm{val}}\,Z_t(\mathrm{VAL}_{i,t})}{\pi_{\mathrm{cyc}}+\pi_{\mathrm{qual}}+\pi_{\mathrm{val}}},
+\end{equation}
+with equal weights $\pi=1/3$ in the primary specification. Equal weights are chosen because they
+need no estimation: optimised weights tend to fit noise \citep{demiguel2009}. A pillar that cannot
+be computed for a company counts as neutral (zero). Alternative weights are evaluated only in the
+sensitivity analysis.
+
+\subsection{Aggregate regime}
+
+The market-capitalisation-weighted tailwind of the eligible universe,
+\begin{equation}
+  A_t = \frac{\sum_{i\in\mathcal{U}_t} \mathrm{ME}_{i,t}\,\tau_{i,t}}{\sum_{i\in\mathcal{U}_t}\mathrm{ME}_{i,t}},
+\end{equation}
+summarises commodity conditions for the universe as a whole. It drives the exposure overlay
+(Section~\ref{sec:overlay}) and classifies months into \emph{tight} ($A_t>0.25$), \emph{neutral}
+and \emph{loose} ($A_t<-0.25$) regimes for the regime analysis.

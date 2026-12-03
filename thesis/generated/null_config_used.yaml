@@ -1,0 +1,115 @@
+meta:
+  name: rcq-primary
+  data_status: SYNTHETIC
+  description: Primary specification, fixed before any backtest was run.
+data:
+  dir: data/synthetic/planted
+  base_currency: USD
+calendar:
+  start: '2007-01-31'
+  end: null
+  rebalance: monthly
+  execution_lag_days: 1
+lags:
+  quarterly_report_days: 60
+  annual_report_days: 120
+  revenue_mix_days: 120
+  country_exposure_days: 120
+  country_risk_days: 365
+  max_fundamental_age_days: 550
+universe:
+  commodities:
+  - copper
+  - gold
+  - silver
+  - zinc
+  - nickel
+  - aluminium
+  min_commodity_coverage: 0.5
+  min_price: 1.0
+  min_market_cap: 300000000.0
+  min_adv: 2000000.0
+  adv_window: 63
+  min_history_days: 252
+  max_stale_days: 5
+  zero_return_window: 63
+  max_zero_return_frac: 0.5
+  require_positive_ebitda: true
+  exclude_jurisdiction_risk_above: 1.5
+  missing_jurisdiction_risk: high
+commodity_signal:
+  momentum_lookback_months: 12
+  momentum_skip_months: 0
+  vol_window_months: 36
+  min_vol_months: 24
+  clip: 2.0
+  weights:
+    momentum: 0.5
+    carry: 0.5
+    inventory: 0.0
+  inventory_window_months: 60
+  max_sample_gap_days: 10
+company_signal:
+  margin_floor: 0.05
+  max_operating_leverage: 20.0
+  winsor_pct: 0.05
+  pillar_weights:
+    cycle: 0.3333333333333333
+    quality: 0.3333333333333333
+    value: 0.3333333333333333
+  cycle_use_operating_leverage: true
+  quality_components:
+    cost_margin: 1.0
+    asset_growth: 1.0
+    net_issuance: 1.0
+    net_debt_to_ebitda: 1.0
+    reserve_life: 0.0
+  value_components:
+    book_to_market: 1.0
+    ebitda_to_ev: 1.0
+portfolio:
+  entry_quantile: 0.4
+  exit_quantile: 0.5
+  min_holdings: 10
+  max_holdings: 25
+  weighting: inverse_vol
+  vol_window: 126
+  vol_floor: 0.1
+  max_name_weight: 0.1
+  trade_band: 0.005
+  group_caps:
+    primary_commodity: 0.4
+    country: 0.4
+  high_risk_threshold: 0.5
+  max_high_risk_weight: 0.2
+  liquidity:
+    aum: 50000000.0
+    max_participation: 0.1
+    max_days_to_trade: 5
+  regime_overlay:
+    enabled: true
+    threshold: -0.25
+    min_exposure: 0.5
+costs:
+  commission_bps: 2.0
+  half_spread_bps:
+    large: 5.0
+    mid: 10.0
+    small: 25.0
+  size_breakpoints:
+    large: 10000000000.0
+    mid: 2000000000.0
+  impact_coefficient: 0.5
+  impact_exponent: 0.5
+  multiplier: 1.0
+delisting:
+  performance_return_if_missing: -0.55
+  merger_return_if_missing: 0.0
+  other_return_if_missing: -0.3
+evaluation:
+  holdout_fraction: 0.5
+  bootstrap_reps: 2000
+  bootstrap_mean_block: 6
+  placebo_runs: 100
+  seed: 20261203
+  initial_capital: 100000000.0

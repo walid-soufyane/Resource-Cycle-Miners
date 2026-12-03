@@ -1,0 +1,110 @@
+\section{Validation design}\label{sec:validation}
+
+The validation plan was fixed together with the primary specification. Its purpose is to make it
+hard to fool oneself: every comparison, statistic and robustness check below is reported for every
+dataset, whether it flatters the strategy or not.
+
+\subsection{Comparison portfolios}
+
+\begin{itemize}
+  \item \textbf{Benchmark:} cap-weighted eligible universe, monthly rebalanced, no costs.
+  \item \textbf{Weighting-matched baseline:} inverse-volatility eligible universe, net of costs.
+        Comparing RCQ with it isolates the value of \emph{selection} from the value of the weighting scheme.
+  \item \textbf{Equal-weighted eligible universe}, net of costs.
+  \item \textbf{Ablations} (same construction, overlay off): Cycle only; Tailwind only (Cycle
+        without operating-leverage scaling, which tests the operating-leverage part of H1); Quality
+        only; Value only; and RCQ without the overlay.
+\end{itemize}
+
+\subsection{Statistics}
+
+Performance statistics use monthly returns compounded from the daily NAV: compound annual growth
+rate, annualised volatility, Sharpe ratio (excess of the risk-free rate), Sortino ratio, hit rate,
+and, against the benchmark, active return, tracking error, information ratio and beta. Maximum
+drawdown uses the daily NAV. Turnover is annualised one-way turnover excluding the initial build and
+cost drag is the annual average cost as a fraction of NAV.
+
+\paragraph{Signal diagnostics.} For each pillar and the composite, the monthly Spearman rank
+correlation between the score and the next month's return across eligible stocks (the information
+coefficient, IC) is averaged over time. Because scores are persistent, consecutive ICs are
+correlated, so $t$-statistics use Newey--West standard errors with 12 lags \citep{newey1987}.
+Top-minus-bottom quintile spreads are reported as a diagnostic of monotonicity; they are long--short,
+gross and not investable.
+
+\paragraph{Sharpe-ratio inference.} The probabilistic Sharpe ratio
+\begin{equation}
+  \mathrm{PSR}(SR^{*}) = \Phi\!\left(\frac{(\widehat{SR} - SR^{*})\sqrt{n-1}}{\sqrt{1 - \hat\gamma_3\widehat{SR} + \frac{\hat\gamma_4 - 1}{4}\widehat{SR}^2}}\right)
+\end{equation}
+gives the probability that the true per-period Sharpe ratio exceeds $SR^{*}$ allowing for skewness
+$\hat\gamma_3$ and kurtosis $\hat\gamma_4$ \citep{bailey2012}. The deflated Sharpe ratio sets
+\begin{equation}
+  SR^{*} = \sqrt{\widehat{\mathrm{Var}}(\{\widehat{SR}_k\})}\left[(1-\gamma)\,\Phi^{-1}\!\left(1-\tfrac{1}{N}\right) + \gamma\,\Phi^{-1}\!\left(1-\tfrac{1}{N e}\right)\right],
+\end{equation}
+the expected maximum Sharpe ratio among $N$ trials with no skill ($\gamma$ is the Euler--Mascheroni
+constant), with $N$ and the variance taken from the full sensitivity grid \citep{bailey2014dsr}.
+Because a rising market makes any long-only portfolio's Sharpe ratio look ``significant'', the
+same test is also applied to \emph{active} returns against the benchmark (``DSR active''), which is
+the relevant test of skill. Differences in Sharpe ratios against the benchmark and against the
+inverse-volatility universe get 95\% confidence intervals from a paired stationary bootstrap of
+monthly excess returns \citep{politis1994,ledoit2008} with mean block length of six months.
+
+\subsection{Robustness}
+
+\paragraph{Sensitivity grid.} Six dimensions are varied jointly: pillar weights (equal; Cycle-,
+Quality- or Value-heavy), entry quantile (30, 40, 50\%), momentum look-back (6, 12 months), overlay
+(on, off), rebalancing (monthly, quarterly) and weighting (inverse volatility, market
+capitalisation), giving $4\times3\times2\times2\times2\times2=192$ trials. The whole distribution
+is reported together with the percentile of the primary specification; the primary specification
+is never replaced by the best trial (the weighting dimension was added during development; see
+Section~\ref{sec:dev-changes}).
+
+\paragraph{Placebo.} One hundred portfolios are built with the primary construction (buffer, caps,
+overlay and costs) but with random scores. The random scores follow a per-company AR(1) whose
+coefficient equals the average month-to-month rank correlation of the real composite score, so that
+the placebos trade about as much as the strategy; independent random scores would churn far more
+and lose to costs alone, making any strategy look good.
+
+\paragraph{Sub-periods, regimes and costs.} Results are split into a development and a hold-out
+half (parameters were fixed before either was examined, so this is a stability check rather than
+out-of-sample tuning), into ex-post terciles of the aggregate commodity tailwind, and are
+recomputed with costs multiplied by two and three.
+
+\subsection{Positive and negative controls}
+
+A statistical pipeline can fail in two ways: by missing effects that exist and by finding effects
+that do not. Neither can be checked on real data, where the truth is unknown, so the pipeline is
+run on synthetic markets where it is known.
+
+The generator simulates six commodities and about 80 producers (60 at the start plus listings),
+daily from 2004 to 2024. A latent ``tightness'' state per commodity (a persistent AR(1) with a
+common component) drives the futures curve (backwardation when tight) and inventories (low when
+tight). Company returns load on the market and on their commodities' returns scaled by their
+operating leverage, as in equation~\eqref{eq:ol}; companies differ in costs, leverage, revenue mix,
+jurisdiction and a latent \emph{capital-discipline} trait that lowers asset growth and share
+issuance. Fundamentals are generated quarterly with random reporting lags (10\% of report dates
+missing), firms fail when distressed or acquired, and a few list during the sample.
+
+\begin{itemize}
+  \item In the \textbf{planted world}, expected commodity returns rise by 10\% a year per unit of
+        tightness, and capital-disciplined firms earn 3\% a year per standard deviation of the
+        trait. The signals observe these effects only noisily, through prices, curves and
+        accounting data.
+  \item In the \textbf{null world}, both links are switched off; every random draw is otherwise
+        identical.
+\end{itemize}
+
+A sound pipeline should report positive information coefficients in the planted world and
+coefficients indistinguishable from zero in the null world. Because a single world is one draw, the
+experiment is repeated over ten independent worlds per control, which also yields an empirical
+false-positive rate for the $t$-statistics.
+
+\subsection{Changes made during development}\label{sec:dev-changes}
+
+For transparency, the evaluation design (not the strategy) was changed after the first synthetic
+runs, and every change is recorded in the repository's changelog: market-capitalisation weighting
+was added to the sensitivity grid; placebo scores were made persistent, because independent random
+scores traded so much that costs alone made any strategy look good; an active-return version of the
+deflated Sharpe ratio was added, because the absolute version is ``significant'' whenever the market
+rises; regime attribution moved from fixed thresholds to ex-post terciles, because the thresholds
+left too few months in some regimes; and the Monte Carlo controls were extended to report empirical
+false-positive rates. None of these changes alters a single trade of the primary specification.

@@ -1,0 +1,83 @@
+\section{Portfolio construction and risk controls}\label{sec:portfolio}
+
+\subsection{Selection with a turnover buffer}
+
+On each rebalance date the eligible companies are ranked by the composite score $S_{i,t}$. Let
+$p_{i,t}\in(0,1]$ be the rank percentile ($p=1$ for the best name). A company is \emph{bought} if it
+is in the top 40\% ($p_{i,t} > 0.6$) and \emph{kept} while it remains in the top 50\%
+($p_{i,t} > 0.5$). The gap between entry and exit thresholds is a hysteresis band that prevents
+names oscillating around the cut-off from being traded every month. Existing holdings that still
+qualify are kept first; new names are added in score order up to 25 holdings; if fewer than 10
+qualify, the next-best names are added until 10 are held.
+
+\subsection{Weights}
+
+Selected names receive inverse-volatility weights,
+\begin{equation}
+  w^{0}_{i,t} = \frac{1/\max(\hat\sigma_{i,t},\,0.10)}{\sum_{j} 1/\max(\hat\sigma_{j,t},\,0.10)},
+\end{equation}
+where $\hat\sigma_{i,t}$ is the annualised volatility of daily returns over the previous 126 trading
+days. Inverse-volatility weights equalise risk contributions when correlations are similar
+\citep{maillard2010} and avoid estimating a covariance matrix. Because the benchmark is
+cap-weighted, this choice creates a structural size tilt; the inverse-volatility universe baseline
+and the market-capitalisation weighting in the sensitivity grid measure its effect.
+
+\subsection{Caps}
+
+Weights are then capped, with excess weight redistributed pro rata to names below every applicable
+cap; anything that cannot be placed stays in cash. The caps in the primary specification are:
+
+\begin{itemize}
+  \item \textbf{Single name:} 10\%.
+  \item \textbf{Liquidity:} $w_{i,t} \le \phi\, D\, \mathrm{ADV}_{i,t} / \mathrm{AUM}$ with participation
+        $\phi=10\%$ of median daily traded value, $D=5$ days to trade and an assumed
+        $\mathrm{AUM}$ of 50 million. Capacity therefore depends explicitly on the assumed fund size.
+  \item \textbf{Commodity:} at most 40\% in companies whose largest revenue source is the same
+        commodity, so the strategy cannot become a single gold or copper bet.
+  \item \textbf{Country:} at most 40\% in companies whose main country of operations is the same.
+  \item \textbf{High jurisdiction risk:} at most 20\% in companies whose exposure-weighted country
+        risk score exceeds 0.5 (unknown risk counts as high).
+\end{itemize}
+
+Securities with a country risk score above 1.5 are not eligible at all
+(Table~\ref{tab:eligibility}). This is a deliberate trade-off: country risk may be compensated by
+higher expected returns \citep{erb1996}, but expropriation, permit cancellation, export bans and
+sanctions are tail risks that a diversified long-only investor may reasonably choose to limit.
+
+\subsection{Commodity-regime exposure overlay}\label{sec:overlay}
+
+The equity exposure is scaled by a function of the aggregate tailwind $A_t$,
+\begin{equation}\label{eq:overlay}
+  e_t =
+  \begin{cases}
+    1, & A_t \ge \theta,\\[2pt]
+    e_{\min} + (1-e_{\min})\,\dfrac{A_t + 1}{\theta + 1}, & A_t < \theta,
+  \end{cases}
+  \qquad \theta = -0.25,\ e_{\min} = 0.5,
+\end{equation}
+and the remainder $1-e_t$ is held in cash earning the risk-free rate. The ramp is linear to avoid
+large trades when $A_t$ crosses the threshold. The overlay is a mild form of time-series momentum
+on the sector \citep{moskowitz2012} and a form of exposure management that resembles volatility
+management \citep{moreira2017}; because timing overlays are easy to overfit, the overlay is tested
+by switching it off (``RCQ without overlay'') and in the sensitivity grid.
+
+\subsection{Rebalancing and the no-trade band}
+
+Rebalancing is monthly in the primary specification (quarterly in the sensitivity grid). A held
+name whose target weight differs from its drifted weight by less than 0.5 percentage points is not
+traded. Algorithm~\ref{alg:rebalance} summarises the full rebalance step.
+
+\begin{algorithm}[htbp]
+\caption{RCQ rebalance at month-end $t$ (executed one trading day later)}\label{alg:rebalance}
+\small
+\begin{algorithmic}[1]
+\State $\mathcal{U}_t \gets$ securities passing every rule of Table~\ref{tab:eligibility} using data with availability date $\le t$
+\State compute $R_{c,t}$ (eq.~\ref{eq:regime}), $\tau_{i,t}$, $\mathrm{OL}_{i,t}$, $\mathrm{CYC}_{i,t}$ (eq.~\ref{eq:cycle}), $\mathrm{QUAL}_{i,t}$, $\mathrm{VAL}_{i,t}$ for $i \in \mathcal{U}_t$
+\State $S_{i,t} \gets$ composite score (eq.~\ref{eq:composite})
+\State $H_t \gets \{\,i \in H_{t-1} : p_{i,t} > 0.5\,\} \cup \{\text{top-40\% names by } S_{i,t}\}$, capped at 25 and filled to at least 10
+\State $w_{i,t} \gets$ inverse-volatility weights on $H_t$
+\State $w_{i,t} \gets$ apply name, liquidity, commodity, country and high-risk caps; excess to cash
+\State $w_{i,t} \gets e_t\, w_{i,t}$ with the overlay $e_t$ of eq.~\eqref{eq:overlay}
+\State at the close of $t+1$: trade every held name whose weight changes by at least 0.5 pp; pay costs (eq.~\ref{eq:costs})
+\end{algorithmic}
+\end{algorithm}

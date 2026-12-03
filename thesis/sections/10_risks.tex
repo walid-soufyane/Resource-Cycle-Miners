@@ -1,0 +1,67 @@
+\section{Risks, limitations and uncertainty}\label{sec:risks}
+
+\subsection{No real-data evidence}
+
+The most important limitation is the plainest: this thesis contains no backtest on real market
+data. The framework is specified and validated, but whether RCQ would have added value in real
+mining equities is unknown. Section~\ref{sec:results} shows that the code finds planted effects and
+does not find absent ones, which is necessary but not sufficient for a credible real-data test.
+
+\subsection{Statistical uncertainty}
+
+Even with real data, the sample would be short relative to commodity cycles. With roughly 18 years
+of monthly returns, a Sharpe-ratio difference of 0.2 has a standard error of the same order
+\citep{lo2002}, and the synthetic runs show bootstrap intervals for Sharpe differences that span
+several tenths. Super-cycles last decades \citep{erten2013}, so a sample may contain only one or two
+complete cycles: the regime analysis has few independent observations per regime, and scores built
+on persistent commodity conditions produce autocorrelated information coefficients whose
+conventional $t$-statistics overstate significance (the Monte Carlo null worlds measure this
+directly). Published anomalies also tend to weaken after publication \citep{mclean2016}.
+
+\subsection{Data limitations}
+
+Point-in-time fundamentals with filing dates, equity histories that include delisted miners
+(many of them small TSX-V or ASX listings), futures curves and inventories generally require
+licences. Revenue splits by commodity and production by country must often be collected by hand
+from annual reports, and they are restated after mergers. AISC is a non-GAAP measure whose
+definition and adoption evolved \citep{wgc2018}; reserve figures depend on price assumptions and
+on the disclosure code (\citealp{csa43101,jorc2012,sec2018}). Governance indicators are revised
+retrospectively \citep{wgi2025}. International price data need careful screening \citep{ince2006}.
+Each of these can bias a backtest, usually in the strategy's favour, and the safeguards in
+Section~\ref{sec:data} reduce but cannot remove the risk.
+
+\subsection{Concentration and commodity-cycle exposure}
+
+RCQ is a sector strategy. Its returns are dominated by the mining sector and, through it, by a
+handful of commodities and by global industrial demand. The caps limit exposure to any one
+commodity or country, but cannot diversify away the common commodity factor: in a broad commodity
+bust most holdings fall together, and the overlay only halves exposure at most. Maximum drawdowns in
+the synthetic runs exceed 50\% for every long-only portfolio, which is consistent with the history of
+mining equities. The strategy is not a hedge and should not be held as one.
+
+\subsection{Geopolitical, regulatory and operational risks}
+
+Export restrictions, resource nationalism, royalty and tax changes, permitting delays, community
+opposition, tailings failures, sanctions and currency controls can impair individual miners
+abruptly \citep{iea2025,fraser2026}. A country-risk score summarises some of these risks with a lag
+and cannot anticipate discrete events. Environmental and social risks (water, tailings, emissions)
+are not modelled at all and may increasingly affect the cost of capital of miners.
+
+\subsection{Model and implementation risk}
+
+The cost model is an assumption: spreads and market impact in small mining stocks can be far higher
+than assumed, especially in stress, and capacity depends on the assumed fund size. The operating
+leverage proxy treats EBITDA margin as a unit-cost margin, which ignores hedging (shown to lower
+exposure by \citealp{tufano1998}), by-product credits, streaming agreements and costs that are fixed
+in the short run but not the long run. Equal pillar weights, the 12-month look-back and the caps are
+judgement calls; the sensitivity grid shows how much they matter but cannot show that the chosen
+values are right.
+
+\subsection{Why historical results would not guarantee future outcomes}
+
+Even a statistically strong real-data backtest would describe one historical path. The
+relationship between futures curves and future prices depends on market structure, which has
+changed with financialisation \citep{tang2012}; the composition of the mining sector changes through
+mergers and new commodities; the energy transition is shifting demand towards metals with short
+trading histories; and signals that are widely known are competed away. A backtest is a test of a
+hypothesis on the past, not a forecast, and nothing in this thesis is a recommendation to invest.

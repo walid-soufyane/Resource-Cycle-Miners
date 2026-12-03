@@ -1,0 +1,17 @@
+# Pre-specified sensitivity grid (4 x 3 x 2 x 2 x 2 x 2 = 192 trials).
+# Every trial is reported. The primary specification is NOT chosen from this grid;
+# the grid size is the number of trials used to deflate the Sharpe ratio.
+grid:
+  company_signal.pillar_weights:
+    - {cycle: 0.3333333333333333, quality: 0.3333333333333333, value: 0.3333333333333333}
+    - {cycle: 0.5, quality: 0.25, value: 0.25}
+    - {cycle: 0.25, quality: 0.5, value: 0.25}
+    - {cycle: 0.25, quality: 0.25, value: 0.5}
+  portfolio.entry_quantile: [0.3, 0.4, 0.5]
+  commodity_signal.momentum_lookback_months: [6, 12]
+  portfolio.regime_overlay.enabled: [true, false]
+  calendar.rebalance: [monthly, quarterly]
+  portfolio.weighting: [inverse_vol, market_cap]
+
+# Transaction-cost multipliers applied to the primary specification only.
+cost_stress: [1.0, 2.0, 3.0]

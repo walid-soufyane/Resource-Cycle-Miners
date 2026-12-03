@@ -1,0 +1,39 @@
+\section{Future research and conclusion}\label{sec:conclusion}
+
+\subsection{Future research}
+
+\begin{enumerate}
+  \item \textbf{A real point-in-time test.} Export a licensed dataset (equities including
+        delisted miners, dated fundamentals, futures curves) into the schema, label it
+        \texttt{REAL}, run the results script on it (Appendix~\ref{app:repro}) and report every
+        table in Section~\ref{sec:results} without changing the primary specification.
+  \item \textbf{Hand-collected mining data.} Build dated panels of AISC, revenue by commodity,
+        production by country and reserve life from annual reports, to activate the optional
+        signals and to test whether unit-cost margins beat EBITDA margins as the operating-leverage
+        input.
+  \item \textbf{Hedging and streaming.} Adjust operating leverage for disclosed hedge books and
+        streaming or royalty obligations, following the evidence that hedging lowers exposure
+        \citep{tufano1998}.
+  \item \textbf{A commodity-futures sleeve.} Add liquid metal futures (with explicit roll, margin
+        and cost modelling) to separate the commodity premium from the equity-specific premium.
+  \item \textbf{Better inference on short samples.} Use block-bootstrap or simulation-based nulls
+        calibrated to the persistence of commodity signals, as the Monte Carlo controls suggest.
+  \item \textbf{Environmental and social risk.} Study whether tailings, water and permitting
+        disclosures carry information beyond country risk, once dated sources exist.
+\end{enumerate}
+
+\subsection{Conclusion}
+
+This thesis set out to build a defensible, reproducible framework for a systematic mining-equity
+strategy rather than to claim a profitable one. The Resource-Cycle Quality strategy combines
+commodity-market conditions, translated to each producer through its revenue mix and operating
+leverage, with cost position, capital discipline, balance-sheet strength and valuation, inside a
+long-only portfolio with explicit jurisdiction, concentration, liquidity and exposure controls.
+Every rule is written down and every input is dated.
+
+The accompanying software enforces point-in-time discipline and tests it, and the synthetic
+experiments show that the pipeline separates planted effects from noise while also showing how
+easily a genuine but weak signal can be absorbed by costs, by a long-only implementation and by the
+choice of benchmark. Those experiments contain no information about real markets. The decisive
+next step is a real-data test that reports every comparison, every trial and every caveat set out
+here, whatever its outcome.

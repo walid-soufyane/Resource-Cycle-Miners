@@ -1,0 +1,161 @@
+% Resource-Cycle Quality (RCQ) thesis.
+% Build:  cd thesis && latexmk -pdf thesis.tex      (pdflatex + bibtex)
+% Numbers come from generated/macros.tex, tables from generated/tables/*.tex and figures from
+% generated/figures/*.pdf, all written by scripts/generate_results.py.
+\documentclass[11pt,a4paper]{article}
+
+\pdfgentounicode=1
+\input{glyphtounicode}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[british]{babel}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[authoryear,round]{natbib}
+\usepackage{fancyhdr}
+\usepackage[section]{placeins}
+\usepackage[hyphens]{url}
+\definecolor{linkblue}{HTML}{0B4F8A}
+\definecolor{warnred}{HTML}{7A0019}
+\usepackage[
+  pdftitle={Cycle, Cost and Capital Discipline: A Point-in-Time Resource-Cycle Quality Framework for Mining Equities},
+  pdfauthor={Walid Soufyane},
+  pdfsubject={Systematic investment research on mining equities and commodity cycles},
+  pdfkeywords={mining equities, commodity futures, carry, momentum, operating leverage, quality, point-in-time backtest, deflated Sharpe ratio},
+  pdflang={en-GB},
+  pdfdisplaydoctitle=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue
+]{hyperref}
+\usepackage{bookmark}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Resource-Cycle Quality for mining equities}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\captionsetup{width=0.95\linewidth}
+\graphicspath{{generated/figures/}}
+
+\input{generated/macros.tex}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\statusbox}[1]{%
+  \begin{center}\fcolorbox{warnred}{white}{\parbox{0.9\linewidth}{\small #1}}\end{center}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title page
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\LARGE\bfseries Cycle, Cost and Capital Discipline\par}
+\vspace{0.4cm}
+{\Large A Point-in-Time Resource-Cycle Quality Framework\\ for Mining Equities\par}
+\vspace{1.2cm}
+{\large Research thesis with reproducible software\par}
+\vspace{1.5cm}
+{\large Walid Soufyane\par}
+\vspace{0.3cm}
+{\normalsize December 2026\par}
+\vspace{1.2cm}
+{\small Code and data schema: \url{https://github.com/walid-soufyane/resource-cycle-miners}\par}
+\vfill
+\statusbox{\textbf{Data status.} No result in this document comes from real market data. Every
+empirical number, table and figure is computed from \emph{synthetic} data produced by the
+accompanying code and is used only to validate the research pipeline (a positive control with
+planted effects and a negative control without them). Results on real data are
+\emph{not yet available}; obtaining them requires licensed, point-in-time data described in
+Section~\ref{sec:data}.}
+\vspace{0.4cm}
+\statusbox{\textbf{Not investment advice.} This is a research document. It does not recommend any
+security or strategy, makes no forecast, and nothing in it should be read as a promise of
+returns. Historical or simulated performance does not guarantee future outcomes.}
+\vspace{0.4cm}
+{\footnotesize\textit{Preparation note.} The text and code were drafted with the assistance of an AI
+system (Anthropic's Claude); the author is responsible for reviewing them before any submission.
+Bibliographic entries with a \texttt{verified} field in the bibliography file were checked against
+publisher or index records in December 2026; the remaining entries should be confirmed through
+their journal pages before formal submission.\par}
+\end{titlepage}
+
+% ------------------------------------------------------------------ abstract
+\begin{abstract}
+\noindent Mining equities are levered, path-dependent claims on commodity prices, yet they also
+differ sharply in cost position, capital discipline, balance-sheet strength and jurisdiction. This
+thesis designs, implements and validates a systematic long-only strategy, \emph{Resource-Cycle
+Quality} (RCQ), that combines three pillars: (i) a \emph{Cycle} score that maps commodity-market
+conditions (time-series momentum and futures-curve carry, with optional inventories) onto each
+producer's revenue mix and scales them by the producer's operating leverage; (ii) a \emph{Quality}
+score built from cost margin, asset growth, net share issuance and leverage; and (iii) a
+\emph{Value} score. A jurisdiction-risk screen, concentration and liquidity caps, a commodity-regime
+exposure overlay, explicit reporting lags, delisting returns and a spread-plus-impact cost model
+complete the specification. Every rule is fixed in a configuration file before any backtest is run.
+
+The accompanying Python package implements point-in-time data handling, validation, the strategy,
+five ablations and three baselines, a daily backtest engine and an evaluation layer with rank
+information coefficients, probabilistic and deflated Sharpe ratios, stationary-bootstrap
+intervals, a \RcqPlantedTrials-trial sensitivity grid, a placebo test and cost stress tests. Because
+no licensed point-in-time dataset was available, the framework is validated on synthetic markets:
+in a \emph{planted} world, where commodity tightness and capital discipline genuinely predict
+returns, the composite score has a mean rank information coefficient of \RcqPlantedCompositeIC{}
+(Newey--West $t=\RcqPlantedCompositeICt$); in the matched \emph{null} world it is
+\RcqNullCompositeIC{} ($t=\RcqNullCompositeICt$). Across \rcqMcSeeds{} independent worlds per
+control, the mean composite information coefficient is \RcqMcPlantedCompositeIC{} with planted
+effects and \RcqMcNullCompositeIC{} without them. The synthetic results also show how strongly the
+choice of benchmark, weighting scheme and trading costs shapes conclusions. They are evidence that
+the pipeline detects what is there and does not invent what is not, and \emph{no evidence at all}
+about real mining equities. The thesis closes with the data, tests and risk analysis needed before
+any real-data claim could be made.
+\end{abstract}
+
+\clearpage
+\tableofcontents
+\listoftables
+\listoffigures
+\clearpage
+
+\input{sections/01_introduction}
+\input{sections/02_literature}
+\input{sections/03_hypotheses}
+\input{sections/04_universe_data}
+\input{sections/05_signals}
+\input{sections/06_portfolio}
+\input{sections/07_implementation}
+\input{sections/08_validation}
+\input{sections/09_results}
+\input{sections/10_risks}
+\input{sections/11_conclusion}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/appendix}
+
+\end{document}

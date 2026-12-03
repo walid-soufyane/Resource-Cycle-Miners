@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Statistical inference (null): probabilistic and deflated Sharpe ratios and bootstrap confidence intervals.}
+\label{tab:null-inference}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Strategy & Sharpe & PSR(0) & DSR & IR & DSR active & $\Delta$SR vs bench. [95\% CI] & $\Delta$SR vs IV [95\% CI] \\
+\midrule
+RCQ (primary) & 0.63 & 1.00 & 0.98 & -0.12 & 0.07 & 0.01 [-0.22, 0.25] & -0.04 [-0.15, 0.07] \\
+RCQ without overlay & 0.63 & 1.00 & 0.98 & -0.12 & 0.07 & 0.01 [-0.22, 0.25] & -0.04 [-0.16, 0.07] \\
+Cycle only & 0.67 & 1.00 & 0.99 & -0.04 & 0.13 & 0.04 [-0.21, 0.33] & -0.01 [-0.21, 0.19] \\
+Quality only & 0.59 & 0.99 & 0.98 & -0.18 & 0.04 & -0.03 [-0.24, 0.20] & -0.08 [-0.19, 0.03] \\
+Value only & 0.66 & 1.00 & 0.99 & -0.02 & 0.15 & 0.04 [-0.24, 0.32] & -0.01 [-0.16, 0.13] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize \textit{Data status: SYNTHETIC.} PSR and DSR test the absolute Sharpe ratio; 'DSR active' tests the information ratio against the benchmark, the relevant test of skill. Both deflate for 192 sensitivity trials. $\Delta$SR: difference in annualised Sharpe ratios with a 95\% interval from a paired stationary bootstrap of monthly excess returns (2000 draws, mean block 6 months). IV: inverse-volatility universe.\end{minipage}
+\end{table}
